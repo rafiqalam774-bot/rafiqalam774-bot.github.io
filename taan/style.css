@@ -17,15 +17,15 @@ main{max-width:1180px;margin:auto}.view{padding:20px 16px;display:none}.view.on{
 form{display:grid;gap:20px;max-width:620px;margin:auto}
 form>*,.pair>*{min-width:0}
 label,legend{font-weight:600}label small,legend small{font-weight:400;color:var(--muted)}
-.field>label,.pair label{display:block;margin-bottom:6px}
+.field>label:not(.check):not(.drop),.pair label{display:block;margin-bottom:6px}
 textarea,select,input:not([type=radio]):not([type=checkbox]):not([type=range]):not(.sr){width:100%;background:var(--paper);border:1.5px solid #8E98BD;border-radius:4px;padding:12px;min-height:48px}
-textarea{resize:vertical;display:block}textarea:lang(ur),.nast{font-family:"Instrument Sans","Nastaliq",serif;line-height:2.4}
+textarea{resize:vertical;display:block}.nast{font-family:"Instrument Sans","Nastaliq",serif;line-height:2.4}
 ::placeholder{color:#6B759C;opacity:1}
 .modes{display:grid;grid-template-columns:repeat(3,1fr);background:var(--indigo);border-radius:4px;padding:4px}
 .modes input{position:absolute;opacity:0}.modes span{display:grid;place-items:center;min-height:46px;color:var(--cloth);text-align:center;border-radius:2px;font-size:15px}
 .modes :checked+span{background:var(--cloth);color:var(--indigo)}.modes :focus-visible+span{outline:3px solid var(--madder)}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:end}.times{display:grid;grid-template-columns:1fr 1fr;gap:8px}.times label{font-size:14px}
-.field .pair{margin-top:14px}
+.field .pair{margin:14px 0 8px}
 output{float:right;font-weight:400;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;height:48px;accent-color:var(--madder);margin:0}
 .check{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:400}.check input{width:24px;height:24px;accent-color:var(--indigo);flex:none;margin:0}

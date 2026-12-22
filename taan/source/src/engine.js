@@ -31,6 +31,15 @@ export function explain(raw, signedIn) {
   return new EngineError('engine', m ? `The engine reported: ${m.slice(0, 220)}` : 'The engine stopped without giving a reason. Try again.');
 }
 
+// The engine reports a failed song as ordinary output: no audio, and the reason in its status box.
+function failure(status) {
+  const m = String(status || '').split(/Traceback/)[0].replace(/[❌✅⚠️]/gu, '').replace(/\s+/g, ' ').trim();
+  if (/out of memory|OOM/i.test(m)) return new EngineError('memory', 'This one was too big for the free GPU. Use shorter audio, or make 1 song instead of 2 versions.');
+  return new EngineError('engine', m ? `The engine could not make this song. Its reason: ${m.slice(0, 260)}` : 'The engine ended without a song and gave no reason. Try again.');
+}
+// The engine recognises remixes by these exact sentences.
+const INSTRUCTION = { text2music: 'Fill the audio semantic mask based on the given conditions:', cover: 'Generate audio semantic tokens based on the given conditions:', repaint: 'Repaint the mask area based on the given conditions:' };
+
 function edit(target, path, action, value) {
   if (!path.length) return action === 'append' ? target + value : value;
   let cur = target;
@@ -174,9 +183,11 @@ export class Engine {
   // Returns [{blob, meta}] — real audio files produced by the model.
   async generate(values, opts) {
     await this.config();
-    const audio = new Map(), json = new Map();
+    const audio = new Map(), json = new Map(), AUDIO = /\.(flac|mp3|wav|m4a|ogg)$/i; let list = [], status = '';
     const collect = d => {
-      (d || []).slice(0, 8).forEach((v, i) => { const f = findFiles(v, /\.(flac|mp3|wav|m4a|ogg)$/i)[0]; if (f) audio.set(i, f); });
+      (d || []).slice(0, 8).forEach((v, i) => { const f = findFiles(v, AUDIO)[0]; if (f) audio.set(i, f); });
+      const files = findFiles((d || [])[8], AUDIO); if (files.length) list = files;
+      const s = val((d || [])[10]); if (typeof s === 'string' && s) status = s;
       findFiles((d || [])[8], /\.json$/i).forEach(f => json.set(f.path.split('/').pop().replace(/\.json$/i, ''), f));
     };
     if (values.srcFile) {
@@ -184,9 +195,10 @@ export class Engine {
       values = { ...values, srcAudio: await this.upload(values.srcFile, opts.signal) };
     }
     const { srcFile, ...rest } = values;
-    const p = await this.payload('generation_wrapper', GEN, { format: 'flac', autogen: false, ...rest });
+    const p = await this.payload('generation_wrapper', GEN, { format: 'flac', autogen: false, codes: '', query: '', instruction: INSTRUCTION[values.task] || INSTRUCTION.text2music, ...rest });
     await this.run(p, { ...opts, onData: collect });
-    if (!audio.size) throw new EngineError('engine', 'The engine finished but sent no audio. Try again with a different description.');
+    if (!audio.size) list.forEach((f, i) => audio.set(i, f));
+    if (!audio.size) throw failure(status);
     opts.onStatus?.({ stage: 'download' });
     const out = [];
     for (const f of [...audio.entries()].sort((a, b) => a[0] - b[0]).map(e => e[1])) {

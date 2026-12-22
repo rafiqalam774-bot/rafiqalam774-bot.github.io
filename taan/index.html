@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#16215B">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=e03d4be9">
+<link rel="stylesheet" href="style.css?v=a94a3296">
 </head>
 <body>
 <header class="top">
@@ -36,7 +36,7 @@
       <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" class="sr">
       <label for="file" class="drop" id="drop"><b>Choose an audio file</b><small>MP3, WAV, FLAC, M4A or OGG, up to 5 minutes</small></label>
       <div class="pair">
-        <div><label for="remixKind">What to do</label><select id="remixKind"><option value="cover">Same tune, new style</option><option value="repaint">Redo one part only</option></select></div>
+        <div><label for="remixKind">What to do</label><select id="remixKind"><option value="cover">New style</option><option value="repaint">Redo one part</option></select></div>
         <div data-remix="cover"><label for="strength">Keep of the original <output id="strengthOut">70%</output></label><input id="strength" type="range" min="0" max="100" step="5" value="70"></div>
         <div data-remix="repaint" class="times"><div><label for="from">From second</label><input id="from" type="number" min="0" value="0" inputmode="numeric"></div><div><label for="to">To second</label><input id="to" type="number" min="1" value="20" inputmode="numeric"></div></div>
       </div>
@@ -111,5 +111,5 @@
   <p class="hint">Songs are made by <a href="https://github.com/ace-step/ACE-Step-1.5" target="_blank" rel="noopener">ACE-Step 1.5</a>, an open model with an MIT licence. Your descriptions, lyrics and uploads are sent to that engine. Finished songs are stored only in this browser.</p>
 </div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=e03d4be9"></script>
+<script type="module" src="app.js?v=a94a3296"></script>
 </body></html>

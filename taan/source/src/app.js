@@ -34,7 +34,7 @@ function sync() {
   document.querySelectorAll('[data-remix]').forEach(e => e.hidden = e.dataset.remix !== $('remixKind').value);
   $('durWrap').hidden = m === 'remix';
   $('strengthOut').value = $('strength').value + '%'; $('durOut').value = mmss(+$('duration').value);
-  $('lyrics').lang = $('lang').value;
+  $('lyrics').classList.toggle('nast', RTL.test($('lyrics').value));
   const note = { pa: 'Lyrics Taan writes for you in Punjabi use Gurmukhi script.' }[$('lang').value];
   $('langNote').hidden = !note || inst; $('langNote').textContent = note || '';
   $('quotaNote').textContent = session() ? 'Uses your free daily GPU time.' : 'Free. You sign in with Hugging Face before the first song.';
@@ -150,7 +150,7 @@ $('writeGo').onclick = async () => {
   try {
     const f = { genres: picked('genre'), moods: picked('mood'), style: $('style').value, voice: '' };
     const w = await compose({ topic, lang: $('lang').value, style: caption(f), seconds: +$('duration').value, onStatus: s => { $('writeNote').textContent = s.stage === 'queue' ? 'Waiting for a GPU…' : 'Writing…'; } });
-    $('lyrics').value = w.lyrics; if (w.title && !$('title').value) $('title').value = w.title; $('writer').hidden = true; $('writeNote').textContent = '';
+    $('lyrics').value = w.lyrics; sync(); if (w.title && !$('title').value) $('title').value = w.title; $('writer').hidden = true; $('writeNote').textContent = '';
   } catch (e) { $('writeNote').textContent = e.message; } finally { $('writeGo').disabled = false; }
 };
 
