@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Taan: make a song</title>
+<meta name="description" content="Describe a song or paste your lyrics. Taan sings it in English, Urdu, Punjabi and more, and gives you MP3 and WAV files.">
+<meta name="theme-color" content="#16215B">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#create" aria-label="Taan home"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#B5322B"/><path d="M4 12q8-9 16 0t16 0M4 20q8-9 16 0t16 0M4 28q8-9 16 0t16 0" fill="none" stroke="#F2F4F9" stroke-width="2.6"/></svg><span>taan</span></a>
+  <nav class="tabs" aria-label="Main"><a href="#create" data-tab="create">Create</a><a href="#library" data-tab="library">Library</a></nav>
+  <button class="account" id="accountBtn" type="button">Sign in</button>
+</header>
+
+<main>
+<section id="create" class="view" aria-label="Create a song">
+  <form id="form" novalidate>
+    <div class="modes" role="radiogroup" aria-label="How to start">
+      <label><input type="radio" name="mode" value="describe" checked><span>Describe it</span></label>
+      <label><input type="radio" name="mode" value="lyrics"><span>My lyrics</span></label>
+      <label><input type="radio" name="mode" value="remix"><span>Remix audio</span></label>
+    </div>
+
+    <div class="field" data-for="describe">
+      <label for="topic">What is the song about?</label>
+      <textarea id="topic" rows="4" maxlength="600" placeholder="A rainy evening in Lahore, waiting at the station for someone who said they would come back"></textarea>
+    </div>
+
+    <div class="field" data-for="remix">
+      <label for="file">Audio to transform</label>
+      <input id="file" type="file" accept="audio/*,.mp3,.wav,.flac,.m4a,.ogg" class="sr">
+      <label for="file" class="drop" id="drop"><b>Choose an audio file</b><small>MP3, WAV, FLAC, M4A or OGG, up to 5 minutes</small></label>
+      <div class="pair">
+        <div><label for="remixKind">What to do</label><select id="remixKind"><option value="cover">Same tune, new style</option><option value="repaint">Redo one part only</option></select></div>
+        <div data-remix="cover"><label for="strength">Keep of the original <output id="strengthOut">70%</output></label><input id="strength" type="range" min="0" max="100" step="5" value="70"></div>
+        <div data-remix="repaint" class="times"><div><label for="from">From second</label><input id="from" type="number" min="0" value="0" inputmode="numeric"></div><div><label for="to">To second</label><input id="to" type="number" min="1" value="20" inputmode="numeric"></div></div>
+      </div>
+      <label class="check"><input type="checkbox" id="rights"><span>I made this audio or have permission to remix it</span></label>
+    </div>
+
+    <label class="check" id="instWrap"><input type="checkbox" id="instrumental"><span>Instrumental, no singing</span></label>
+
+    <div class="field" data-for="lyrics remix" id="lyricsField">
+      <div class="labelrow"><label for="lyrics">Lyrics</label><button type="button" class="link" id="writeBtn">Write lyrics for me</button></div>
+      <div id="writer" class="writer" hidden><label for="idea">What should the lyrics be about?</label><div class="inline"><input id="idea" maxlength="300" placeholder="My mother's kitchen in winter"><button type="button" id="writeGo" class="solid">Write</button></div><p class="hint" id="writeNote" role="status"></p></div>
+      <textarea id="lyrics" rows="9" maxlength="4000" dir="auto" placeholder="[Verse 1]&#10;Your first line&#10;&#10;[Chorus]&#10;The line everyone remembers"></textarea>
+      <p class="hint">Put [Verse], [Chorus] or [Bridge] on its own line to shape the song.</p>
+    </div>
+
+    <div class="pair">
+      <div><label for="lang">Singing language</label><select id="lang"></select></div>
+      <div><label for="voice">Voice</label><select id="voice"></select></div>
+    </div>
+    <p class="hint" id="langNote" hidden></p>
+
+    <fieldset class="chips"><legend>Genre</legend><div id="genres"></div></fieldset>
+    <fieldset class="chips"><legend>Mood</legend><div id="moods"></div></fieldset>
+
+    <div class="field"><label for="style">Instruments and sound <small>optional</small></label><input id="style" maxlength="200" placeholder="rubab, soft tabla, warm bass"></div>
+    <div class="field"><label for="title">Title <small>optional</small></label><input id="title" maxlength="80" dir="auto"></div>
+    <div class="pair">
+      <div id="durWrap"><label for="duration">Length <output id="durOut">1:30</output></label><input id="duration" type="range" min="30" max="240" step="15" value="90"></div>
+      <div><label for="versions">Versions</label><select id="versions"><option value="1">1 song</option><option value="2">2 versions</option></select></div>
+    </div>
+    <p class="error" id="formError" role="alert" hidden></p>
+    <button class="make" id="make" type="submit">Make the song</button>
+    <p class="hint center" id="quotaNote"></p>
+  </form>
+</section>
+
+<section id="library" class="view" aria-label="Library">
+  <div id="job" class="job" hidden>
+    <div class="cloth" id="cloth" aria-hidden="true"></div>
+    <div class="jobtext"><p id="jobStage" role="status"></p><button type="button" id="cancel" class="link">Cancel</button></div>
+    <p class="hint" id="jobHint"></p>
+  </div>
+  <div id="jobFail" class="fail" role="alert" hidden><p id="failText"></p><div class="row"><button type="button" class="solid" id="retry">Try again</button><button type="button" class="link" id="failSign">Sign in free</button><button type="button" class="link" id="dismiss">Dismiss</button></div></div>
+  <div class="libhead"><h1>Your songs</h1><input id="search" type="search" placeholder="Search" aria-label="Search your songs" hidden></div>
+  <ul id="songs" class="songs"></ul>
+  <div id="empty" class="empty"><div class="emptyart" id="emptyart"></div><p>Songs you make are kept here, on this device.</p><a href="#create" class="solid">Make your first song</a></div>
+</section>
+</main>
+
+<section id="player" class="player" aria-label="Player" hidden>
+  <button type="button" id="pOpen" class="pcover" aria-label="Open song details"></button>
+  <div class="ptitle"><b id="pTitle" dir="auto"></b><small><span id="pNow">0:00</span> / <span id="pDur">0:00</span></small></div>
+  <div class="pbtns">
+    <button type="button" id="prev" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2.5v14H6zM19 5v14L9.5 12z"/></svg></button>
+    <button type="button" id="play" class="big" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playIcon" d="M7 4.5v15L20 12z"/></svg></button>
+    <button type="button" id="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M15.5 5H18v14h-2.5zM5 5v14l9.500-7z"/></svg></button>
+    <button type="button" id="loop" aria-label="Repeat this song" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 7h9V4l5 4.500-5 4.500v-3H9v3H6V8a1 1 0 0 1 1-1zm10 10H8v3l-5-4.500 5-4.500v3h7v-3h3v5a1 1 0 0 1-1 1z"/></svg></button>
+  </div>
+  <canvas id="wave" tabindex="0" role="slider" aria-label="Position in song" aria-valuemin="0"></canvas>
+</section>
+<audio id="audio" preload="auto"></audio>
+
+<dialog id="detail" aria-label="Song details"><div class="sheet"><button class="close" type="button" data-close aria-label="Close">Close</button><div id="detailBody"></div></div></dialog>
+
+<dialog id="account" aria-label="Account"><div class="sheet"><button class="close" type="button" data-close aria-label="Close">Close</button>
+  <div id="acctOut"><h2>Sign in to make songs</h2><p>Taan runs on free GPUs from Hugging Face. A free Hugging Face account gives you 5 minutes of GPU time every day. No card is needed.</p>
+    <button type="button" class="make" id="oauth">Sign in with Hugging Face</button>
+    <details><summary>Use an access key instead</summary><p class="hint">Create a key of type Read at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a>. It stays on this device.</p><div class="inline"><input id="key" type="password" autocomplete="off" placeholder="hf_…" aria-label="Hugging Face access key"><button type="button" class="solid" id="saveKey">Save</button></div></details></div>
+  <div id="acctIn" hidden><h2 id="acctName"></h2><p>You have your own free GPU time, 5 minutes a day. A song usually uses well under a minute of it. When it runs out, it returns 24 hours after the first song.</p><button type="button" class="solid" id="signout">Sign out</button></div>
+  <p class="error" id="acctErr" role="alert" hidden></p>
+  <details><summary>Engine address</summary><p class="hint">Taan uses the public ACE-Step 1.5 engine. If you run your own copy, put its Space name here.</p><div class="inline"><input id="space" aria-label="Engine address"><button type="button" class="solid" id="saveSpace">Save</button></div></details>
+  <p class="hint">Songs are made by <a href="https://github.com/ace-step/ACE-Step-1.5" target="_blank" rel="noopener">ACE-Step 1.5</a>, an open model with an MIT licence. Your descriptions, lyrics and uploads are sent to that engine. Finished songs are stored only in this browser.</p>
+</div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body></html>
