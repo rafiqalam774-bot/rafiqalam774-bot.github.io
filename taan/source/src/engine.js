@@ -57,7 +57,7 @@ function edit(target, path, action, value) {
 
 const findFiles = (v, re, out = []) => {
   if (!v || typeof v !== 'object') return out;
-  if (typeof v.path === 'string' && re.test(v.path)) { out.push(v); return out; }
+  if (typeof v.path === 'string' && re.test(v.path)) { out.push({ path: v.path }); return out; } // copy: later updates rewrite v in place
   for (const x of Object.values(v)) findFiles(x, re, out);
   return out;
 };
@@ -203,8 +203,11 @@ export class Engine {
 
   async fetchFile(f, signal) {
     const url = `${this.host}${this.prefix}/file=${f.path}`;
-    const r = await this.request(url.slice(this.host.length), { headers: await this.headers(), signal });
-    return r.blob();
+    // The GPU time is already spent, so a dropped download is retried rather than losing the song.
+    for (let n = 1; ; n++) {
+      try { return await (await this.request(url.slice(this.host.length), { headers: await this.headers(), signal })).blob(); }
+      catch (e) { if (e.name === 'AbortError' || n === 4) throw e.name === 'AbortError' ? e : new EngineError('network', 'The song was made but could not be downloaded. Check your connection and try again.'); await new Promise(r => setTimeout(r, n * 1500)); }
+    }
   }
 
   // Returns [{blob, meta}] — real audio files produced by the model.
