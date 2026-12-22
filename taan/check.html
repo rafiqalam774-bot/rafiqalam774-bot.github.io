@@ -1,0 +1,11 @@
+<!doctype html><meta charset=utf-8><title>check</title><pre id=o style="white-space:pre-wrap"></pre><script>
+const o=document.getElementById('o'),L=['ace-music-ace-step-v1-5','victor-ace-step-jam','blursed-ace-step-1-5-xl-enhanced','blursed-ace-step-v1-5','timmy2433-ace-step-v1-5','kansasfan-ace-step-v1-5','kansasfan-ace-step-music-studio','mblf-ace-step-1-5','reubencf-kiku-ace-step-15','k-hwan-ace-step-v15-sdpa-diagnostic-20260909','ace-music-ace-step'];
+(async()=>{for(const h of L){let t='## '+h+'\n';try{
+const ctl=new AbortController();setTimeout(()=>ctl.abort(),25000);
+const r=await fetch('https://'+h+'.hf.space/config',{signal:ctl.signal});const c=await r.json();
+t+=r.status+' gradio '+c.version+' prefix '+c.api_prefix+'\n';
+const v=c.components.map(x=>x.props&&x.props.value).filter(v=>typeof v=='string'&&/initializ|Error|not found|checkpoint|Traceback/i.test(v)&&!/<style|function/.test(v)).slice(0,3);
+t+='STATUS '+JSON.stringify(v).slice(0,900)+'\n';
+t+='DD '+c.components.filter(x=>x.type=='dropdown'&&/model|models/i.test(x.props.label||'')).map(x=>x.props.label+'='+JSON.stringify(x.props.choices)).join(' | ').slice(0,500)+'\n';
+t+='API '+c.dependencies.filter(d=>d.api_name&&/gener|sample|compose|text|song|lyric|call|process|run|submit/i.test(d.api_name)).map(d=>d.api_name+'('+d.inputs.length+')').slice(0,25).join(' ')+'\n';
+}catch(e){t+='THREW '+e.message+'\n'}o.textContent+=t+'\n'}o.textContent+='DONE'})()</script>
