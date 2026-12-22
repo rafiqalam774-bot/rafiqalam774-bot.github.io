@@ -125,7 +125,7 @@ async function make(f) {
     showJob('Finished', 1, ''); render(); load(first, false); toast(`“${first.title}” is ready`);
   } catch (e) {
     if (e.name !== 'AbortError') fail(e);
-  } finally { job = null; $('job').hidden = true; $('make').disabled = false; holdScreen(false); }
+  } finally { job = null; $('job').hidden = true; render(); $('make').disabled = false; holdScreen(false); }
 }
 const guessTitle = f => (f.topic || f.lyrics.replace(/\[.*?\]/g, '').trim().split('\n')[0] || (f.mode === 'remix' ? 'Remix' : [...f.moods, ...f.genres].join(' ')) || 'Untitled').split(/\s+/).slice(0, 6).join(' ').slice(0, 60);
 function fail(e) {
