@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#16215B">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=a94a3296">
+<link rel="stylesheet" href="style.css?v=d75ff709">
 </head>
 <body>
 <header class="top">
@@ -107,9 +107,9 @@
     <details><summary>Use an access key instead</summary><p class="hint">Create a key of type Read at <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">huggingface.co/settings/tokens</a>. It stays on this device.</p><div class="inline"><input id="key" type="password" autocomplete="off" placeholder="hf_…" aria-label="Hugging Face access key"><button type="button" class="solid" id="saveKey">Save</button></div></details></div>
   <div id="acctIn" hidden><h2 id="acctName"></h2><p>You have your own free GPU time, 5 minutes a day. The engine needs at least 2 minutes left to start a song. Your time comes back 24 hours after the first song.</p><button type="button" class="solid" id="signout">Sign out</button></div>
   <p class="error" id="acctErr" role="alert" hidden></p>
-  <details><summary>Engine address</summary><p class="hint">Taan uses the public ACE-Step 1.5 engine. If you run your own copy, put its Space name here.</p><div class="inline"><input id="space" aria-label="Engine address"><button type="button" class="solid" id="saveSpace">Save</button></div></details>
-  <p class="hint">Songs are made by <a href="https://github.com/ace-step/ACE-Step-1.5" target="_blank" rel="noopener">ACE-Step 1.5</a>, an open model with an MIT licence. Your descriptions, lyrics and uploads are sent to that engine. Finished songs are stored only in this browser.</p>
+  <details><summary>Engine address</summary><p class="hint">Leave this empty and Taan picks a working public engine by itself. If you run your own copy, put its Space name here.</p><div class="inline"><input id="space" aria-label="Engine address" placeholder="Automatic"><button type="button" class="solid" id="saveSpace">Save</button></div></details>
+  <p class="hint">Songs are made by <a href="https://github.com/ace-step/ACE-Step-1.5" target="_blank" rel="noopener">ACE-Step 1.5</a>, an open model with an MIT licence. Your descriptions, lyrics and uploads are sent to a public engine run by volunteers on Hugging Face, so do not send anything private. Finished songs are stored only in this browser.</p>
 </div></dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script type="module" src="app.js?v=a94a3296"></script>
+<script type="module" src="app.js?v=d75ff709"></script>
 </body></html>

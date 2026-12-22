@@ -107,7 +107,7 @@ async function make(f) {
       lyrics = w.lyrics; title ||= w.title; if (!cap || cap === f.voice) cap = [w.caption || f.topic, f.voice].filter(Boolean).join(', ');
       if (w.bpm && w.caption) extra = { bpm: +w.bpm || 0 };
     }
-    job.label = f.mode === 'remix' ? 'Remixing' : 'Composing'; showJob('Waiting for a GPU', .25);
+    job.label = f.mode === 'remix' ? 'Remixing' : 'Composing'; showJob('Finding a working engine', .25);
     const base = f.mode === 'describe' && !f.inst ? .25 : 0, remix = f.mode === 'remix';
     const v = { mode: remix ? f.remix : 'custom', task: remix ? f.remix : 'text2music', caption: cap, lyrics: f.inst ? '[Instrumental]' : lyrics || (remix ? '' : '[Instrumental]'), lang: f.inst ? 'unknown' : f.lang,
       duration: remix ? -1 : f.duration, batch: f.versions, think: !remix, steps: 8, bpm: 0, ...extra };
@@ -228,7 +228,7 @@ addEventListener('resize', draw);
 if ('mediaSession' in navigator) for (const [a, f] of [['play', () => audio.play()], ['pause', () => audio.pause()], ['previoustrack', () => step(-1)], ['nexttrack', () => step(1)], ['seekto', d => audio.currentTime = d.seekTime]]) try { navigator.mediaSession.setActionHandler(a, f); } catch {}
 
 /* ---------- account ---------- */
-function paintAccount() { const s = session(); $('accountBtn').textContent = s ? s.name : 'Sign in'; $('acctOut').hidden = !!s; $('acctIn').hidden = !s; $('acctName').textContent = s ? `Signed in as ${s.name}` : ''; $('space').value = pref.get('space', DEFAULT_SPACE); sync(); }
+function paintAccount() { const s = session(); $('accountBtn').textContent = s ? s.name : 'Sign in'; $('acctOut').hidden = !!s; $('acctIn').hidden = !s; $('acctName').textContent = s ? `Signed in as ${s.name}` : ''; $('space').value = pref.get('space', ''); sync(); }
 const acctErr = m => { $('acctErr').hidden = !m; $('acctErr').textContent = m || ''; };
 const openAccount = m => { acctErr(typeof m === 'string' ? m : ''); paintAccount(); if (!$('account').open) $('account').showModal(); };
 $('accountBtn').onclick = openAccount; $('oauth').onclick = () => { saveDraft(); signIn().catch(e => acctErr(e.message)); }; $('signout').onclick = () => { signOut(); paintAccount(); };
