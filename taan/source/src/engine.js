@@ -23,7 +23,7 @@ export function explain(raw, signedIn) {
     const wait = m.match(/(\d+:\d{2}:\d{2})/);
     return new EngineError('quota', signedIn
       ? `Today's free GPU time is used up.${wait ? ` It frees up in ${wait[1]}.` : ' It resets 24 hours after your first song.'}`
-      : 'Guests share a very small pool of free GPU time and it is empty right now. Sign in free to use your own daily time.');
+      : 'The engine only works for signed-in people. Sign in with a free Hugging Face account and try again.');
   }
   if (/queue.*full|too many/i.test(m)) return new EngineError('busy', 'The engine queue is full. Try again in a minute.');
   if (/no gpu|gpu.*(not )?available|time limit|gpu task aborted|timeout/i.test(m)) return new EngineError('busy', 'No GPU was free in time. Try again, or choose a shorter length.');

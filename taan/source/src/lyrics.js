@@ -1,7 +1,7 @@
 // Lyrics from a large open model through Hugging Face Inference Providers (signed-in users).
 export const LANGS = [['en', 'English'], ['ur', 'Urdu'], ['pa', 'Punjabi'], ['hi', 'Hindi'], ['ar', 'Arabic'], ['fa', 'Persian'], ['bn', 'Bengali'], ['tr', 'Turkish'], ['es', 'Spanish'], ['fr', 'French'], ['de', 'German'], ['pt', 'Portuguese'], ['id', 'Indonesian'], ['ja', 'Japanese'], ['ko', 'Korean'], ['zh', 'Chinese']];
 const SCRIPT = { ur: 'Write only in Urdu script (Nastaliq). Use natural, singable Pakistani Urdu.', pa: 'Write only in Gurmukhi script. Use natural, singable everyday Punjabi.', hi: 'Write only in Devanagari script.' };
-const MODELS = ['google/gemma-3-27b-it', 'Qwen/Qwen3-235B-A22B-Instruct-2507', 'meta-llama/Llama-3.3-70B-Instruct', 'openai/gpt-oss-120b'];
+const MODELS = ['google/gemma-4-31B-it', 'deepseek-ai/DeepSeek-V4.1-Flash', 'Qwen/Qwen3.6-35B-A3B', 'openai/gpt-oss-120b'];
 export async function writeLyrics({ topic, lang, style, seconds, token, signal }) {
   const name = LANGS.find(l => l[0] === lang)?.[1] || 'English', lines = Math.max(8, Math.min(44, Math.round(seconds / 5)));
   const messages = [
@@ -9,7 +9,7 @@ export async function writeLyrics({ topic, lang, style, seconds, token, signal }
     { role: 'user', content: `Song idea: ${topic}\nMusic style: ${style || 'your choice'}` }];
   let last;
   for (const model of MODELS) {
-    const r = await fetch('https://router.huggingface.co/v1/chat/completions', { method: 'POST', signal, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages, max_tokens: 1600, temperature: 0.9 }) });
+    const r = await fetch('https://router.huggingface.co/v1/chat/completions', { method: 'POST', signal, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages, max_tokens: 4000, temperature: 0.9 }) });
     if (!r.ok) { last = r.status; if (r.status === 401) break; continue; }
     const t = ((await r.json()).choices?.[0]?.message?.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').replace(/```\w*/g, '').replace(/\*\*/g, '').trim();
     const title = t.match(/TITLE:\s*(.+)/i)?.[1]?.trim(), lyrics = (t.split(/LYRICS:\s*/i)[1] || '').trim();

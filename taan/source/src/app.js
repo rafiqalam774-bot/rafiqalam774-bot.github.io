@@ -35,9 +35,9 @@ function sync() {
   $('durWrap').hidden = m === 'remix';
   $('strengthOut').value = $('strength').value + '%'; $('durOut').value = mmss(+$('duration').value);
   $('lyrics').lang = $('lang').value;
-  const note = { ur: 'Write Urdu lyrics in Urdu script for the clearest singing.', pa: 'Punjabi sings most clearly from Gurmukhi script. Lyrics Taan writes use it automatically.' }[$('lang').value];
+  const note = { pa: 'Lyrics Taan writes for you in Punjabi use Gurmukhi script.' }[$('lang').value];
   $('langNote').hidden = !note || inst; $('langNote').textContent = note || '';
-  $('quotaNote').textContent = session() ? 'Uses your free daily GPU time.' : 'Free. Sign in to get your own daily GPU time.';
+  $('quotaNote').textContent = session() ? 'Uses your free daily GPU time.' : 'Free. You sign in with Hugging Face before the first song.';
 }
 $('form').addEventListener('input', sync); $('form').addEventListener('change', sync);
 
@@ -137,7 +137,7 @@ async function compose({ topic, lang, style, seconds, signal, onStatus }) {
   if (token()) { try { return await writeLyrics({ topic, lang, style, seconds, token: token(), signal }); } catch (e) { if (e.name === 'AbortError') throw e; console.warn(e.message); } }
   return engine.writeSong({ query: `${topic}${style ? `. Style: ${style}` : ''}`, lang }, { signal, onStatus });
 }
-$('form').addEventListener('submit', e => { e.preventDefault(); const f = readForm(); if (f) make(f); });
+$('form').addEventListener('submit', e => { e.preventDefault(); const f = readForm(); if (!f) return; if (!session() && engine.host.endsWith('.hf.space')) { saveDraft(); return openAccount(); } make(f); });
 $('cancel').onclick = () => job?.ctl.abort();
 $('retry').onclick = () => make(lastRequest); $('dismiss').onclick = () => $('jobFail').hidden = true; $('failSign').onclick = () => openAccount();
 
